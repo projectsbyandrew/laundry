@@ -272,7 +272,7 @@ body.scrub #paints .c{transition:none}
 #mode button{position:relative;z-index:1;flex:1;display:grid;place-items:center;color:var(--mute);border-radius:19px;transition:color .25s}
 #mode button[aria-pressed=true]{color:var(--ink)}#mode svg{width:22px;height:22px}
 #mode .k{position:absolute;left:3px;right:3px;top:3px;height:calc(50% - 3px);border-radius:19px;background:light-dark(#ffffff94,#ffffff26);box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff40),0 1px 4px #0000001a;transition:transform .5s var(--spring)}
-body:not(.mix) #mode .k{transform:translateY(100%)}#mode.held .k{transition:none}
+.mix #mode .k{transform:translateY(100%)}#mode.held .k{transition:none}
 #pnl>#parts{grid-area:1/2/2/3;padding:4px 0 2px!important}
 #pnl>#pane{grid-area:2/1/3/3;margin:8px -16px 0}
 #pnl>#la{grid-area:1/2/3/3;align-content:start}
@@ -297,7 +297,7 @@ html,body{overscroll-behavior:none}@supports(height:100dvh){body{height:100dvh}}
 <button id="lift" class="pill" aria-label="Show the colours" title="Colours"><i></i></button>
 <div id="card"><button id="grip" aria-label="Full screen. Drag down or tap"><i></i></button>
 <div id="row1"><div class="seg" role="tablist"><button role="tab" data-tab="0">Ready-made</button><button role="tab" data-tab="1">Mix your own</button></div></div>
-<div id="pnl"><div id="mode" role="group" aria-label="How to choose"><i class="k" aria-hidden="true"></i><button data-mode="1" aria-label="Paint it yourself" title="Paint it yourself"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="13" height="5" rx="1.6"/><path d="M17 6h1.8A1.2 1.2 0 0 1 20 7.2v3.1a1.2 1.2 0 0 1-1.2 1.2H12v3.2"/><rect x="10.6" y="14.7" width="2.8" height="6" rx="1"/></svg></button><button data-mode="0" aria-label="Ready-made" title="Ready-made"><svg viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg></button></div><div id="parts"></div><div id="pane"><div class="lay" id="lb"><div id="crow"><p id="cname" aria-live="polite"></p><button id="less" hidden>Done</button></div><div class="pal" id="paints" data-paints="a"></div></div></div><div class="lay" id="la"><div class="strip" id="schemes"></div></div></div>
+<div id="pnl"><div id="mode" role="group" aria-label="How to choose"><i class="k" aria-hidden="true"></i><button data-mode="0" aria-label="Ready-made" title="Ready-made"><svg viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg></button><button data-mode="1" aria-label="Paint it yourself" title="Paint it yourself"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="13" height="5" rx="1.6"/><path d="M17 6h1.8A1.2 1.2 0 0 1 20 7.2v3.1a1.2 1.2 0 0 1-1.2 1.2H12v3.2"/><rect x="10.6" y="14.7" width="2.8" height="6" rx="1"/></svg></button></div><div id="parts"></div><div id="pane"><div class="lay" id="lb"><div id="crow"><p id="cname" aria-live="polite"></p><button id="less" hidden>Done</button></div><div class="pal" id="paints" data-paints="a"></div></div></div><div class="lay" id="la"><div class="strip" id="schemes"></div></div></div>
 <div id="foot"><button class="keep" id="k0" hidden>Keep left</button><button class="keep" id="k1" hidden>Keep right</button></div></div>
 <dialog id="cpy" aria-labelledby="ch"><button id="cpyok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="ch">Your colours</h2><p class="note" id="cp"></p><div id="shot"></div><ul id="mk"></ul><button class="go" id="link">Share</button><textarea id="ctext" readonly aria-label="Link to your colours" hidden></textarea><a id="by" target="_top" href="https://projectsbyandrew.github.io/">Made by Andrew</a></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -417,9 +417,9 @@ addEventListener('pointermove',v=>{if(!sc||v.pointerId!=sc.id)return;const dx=v.
  if(n!=sc.cur){sc.cur=n;const c=[...S.cols];c[part]=n;if(cmp)setCols(c,find(c),false);else{S.cols=c;api&&api.tint()}press('[data-c]','c',n);$('cname').textContent=n}
  placeTray(sc.e,out?null:x,out?null:y)});
 let md=null;
-$('mode').addEventListener('pointerdown',v=>{if(v.button>0)return;const m=$('mode'),k=m.querySelector('.k'),run=m.clientHeight/2-3;md={id:v.pointerId,y:v.clientY,run,base:tab?0:run,moved:false,m,k};m.setPointerCapture&&m.setPointerCapture(v.pointerId)});
+$('mode').addEventListener('pointerdown',v=>{if(v.button>0)return;const m=$('mode'),k=m.querySelector('.k'),run=m.clientHeight/2-3;md={id:v.pointerId,y:v.clientY,run,base:tab?run:0,moved:false,m,k};m.setPointerCapture&&m.setPointerCapture(v.pointerId)});
 $('mode').addEventListener('pointermove',v=>{if(!md||v.pointerId!=md.id)return;const dy=v.clientY-md.y;if(!md.moved&&Math.abs(dy)<4)return;md.moved=true;md.m.classList.add('held');const y=Math.max(0,Math.min(md.run,md.base+dy));md.pos=y;md.k.style.transform=`translateY(${y}px)`});
-const mdEnd=v=>{if(!md||v.pointerId!=md.id)return;const q=md;md=null;q.m.classList.remove('held');q.k.style.transform='';if(!q.moved)return;skip=1;setTimeout(()=>skip=0,60);const n=q.pos<q.run/2?1:0;if(n!=tab){jump=1;setTimeout(()=>jump=0,120);tab=n;ui();if(!n)centre(document.querySelector('#schemes [aria-pressed=true]'))}};
+const mdEnd=v=>{if(!md||v.pointerId!=md.id)return;const q=md;md=null;q.m.classList.remove('held');q.k.style.transform='';if(!q.moved)return;skip=1;setTimeout(()=>skip=0,60);const n=q.pos<q.run/2?0:1;if(n!=tab){jump=1;setTimeout(()=>jump=0,120);tab=n;ui();if(!n)centre(document.querySelector('#schemes [aria-pressed=true]'))}};
 $('mode').addEventListener('pointerup',mdEnd);$('mode').addEventListener('pointercancel',mdEnd);
 let ss=null;
 document.addEventListener('pointerdown',v=>{const e=v.target.closest&&v.target.closest('#schemes.fits');if(!e||v.button>0||ss||!v.target.closest('[data-s]'))return;ss={id:v.pointerId,x:v.clientX,y:v.clientY,e,on:false,o:[...S.cols],sch:S.sch,cur:S.sch}},true);
