@@ -377,7 +377,7 @@ const find=c=>D.schemes.findIndex(s=>s.c.join()==c.join());
 const calmPick=()=>!!cmp&&!tab&&!full();
 // what can safely happen on the first tap: choosing the side, or the surface when its paints are already showing
 const onTap=(z,fx)=>{const k=fx<split?0:1;if(cmp&&cmp.k!=k){side2(k);ui()}if(calmPick()){centre(document.querySelector('#schemes [aria-pressed=true]'));return true}if(z>=0&&tab&&!full()){onPick(z,fx);return true}return z<0};
-const onPick=(z,fx)=>{if(z<0)return;if(cmp)side2(fx<split?0:1);part=z;if(full())sheet=true;else tab=1;ui();centre(document.querySelector(`#parts [data-p="${z}"]`));centre(document.querySelector(`[data-paints="${full()?'b':'a'}"] [aria-pressed=true]`))};
+const onPick=(z,fx)=>{if(z<0)return;if(cmp)side2(fx<split?0:1);part=z;tab=1;if(full()){sheet=false;swap(false)}ui();centre(document.querySelector(`#parts [data-p="${z}"]`));centre(document.querySelector(`[data-paints="${full()?'b':'a'}"] [aria-pressed=true]`))};
 const setFull=on=>{if(!on)all=false;document.body.classList.toggle('full',on);requestAnimationFrame(rested);sheet=false;const d=document,e=d.documentElement;try{if(on&&e.requestFullscreen&&!d.fullscreenElement)e.requestFullscreen().catch(()=>{});else if(!on&&d.fullscreenElement)d.exitFullscreen().catch(()=>{})}catch(x){}};
 const wide=matchMedia('(min-width:860px),(orientation:landscape) and (max-height:520px)');let dr=null,raf=0,skip=0,gr=null;
 let ftT=0;const rest=()=>{if(wide.matches||full()||document.body.classList.contains('drag'))return 0;const c=$('card').getBoundingClientRect();return c.height?Math.max(0,Math.round(innerHeight-c.top)):0};
