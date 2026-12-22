@@ -303,7 +303,7 @@ body.gmove #paints .c{transition:none!important}body.gmove #paints .tray{transit
 .dice .die{width:30px!important;height:30px!important}
 
 /* the colours card: a solid postcard with the room as its picture; always a little springy */
-#hero,#cap{display:contents}
+#hero,#cap,#cbody{display:contents}
 #cpy{background:light-dark(#fbfbfd,#1c1c1e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overscroll-behavior:contain}
 #cpy::before{content:"";position:absolute;left:0;top:100%;width:1px;height:1px;pointer-events:none}
 #cpy::backdrop{background:#00000057;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -312,8 +312,10 @@ body.gmove #paints .c{transition:none!important}body.gmove #paints .tray{transit
 .fly{position:fixed;inset:auto;margin:0;border:0;padding:0;overflow:hidden;background:none;pointer-events:none;z-index:9}
 .fly>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(min-width:351px){@media not all and (orientation:landscape) and (max-height:520px){
-#cpy[open]{padding:0 20px 20px}
-#cpy #hero{display:block;position:relative;margin:0 -20px 16px}
+#cpy[open]{padding:0;display:flex;flex-direction:column;overflow:hidden}
+#cpy #hero{display:block;position:relative;margin:0;flex:none}
+#cpy #cbody{display:block;position:relative;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px}
+#cpy #cbody::after{content:"";position:absolute;left:0;top:100%;width:1px;height:1px;pointer-events:none}
 #cpy #hero #shot{display:grid;margin:0;width:100%;height:auto;max-height:none;border-radius:0;aspect-ratio:1200/844}
 #cpy.long #hero #shot{aspect-ratio:1200/640}
 #cpy #cap{display:block;position:absolute;left:0;right:0;bottom:0;padding:52px 20px 14px;background:linear-gradient(#0000,#00000094);pointer-events:none}
@@ -336,7 +338,7 @@ html,body{overscroll-behavior:none}@supports(height:100dvh){body{height:100dvh}}
 <div id="row1"><div class="seg" role="tablist"><button role="tab" data-tab="0">Ready-made</button><button role="tab" data-tab="1">Mix your own</button></div></div>
 <button id="gbar" aria-label="Fewer colours" title="Fewer colours"></button><div id="pnl"><div id="mode" role="group" aria-label="How to choose"><i class="k" aria-hidden="true"></i><button data-mode="0" aria-label="Ready-made" title="Ready-made"><svg viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg></button><button data-mode="1" aria-label="Paint it yourself" title="Paint it yourself"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="13" height="5" rx="1.6"/><path d="M17 6h1.8A1.2 1.2 0 0 1 20 7.2v3.1a1.2 1.2 0 0 1-1.2 1.2H12v3.2"/><rect x="10.6" y="14.7" width="2.8" height="6" rx="1"/></svg></button></div><div id="parts"></div><div id="pane"><div class="lay" id="lb"><div id="crow"><p id="cname" aria-live="polite"></p><button id="less" hidden>Done</button></div><div class="pal" id="paints" data-paints="a"></div></div></div><div class="lay" id="la"><div class="strip" id="schemes"></div></div></div>
 <div id="foot"><button class="keep" id="k0" hidden>Keep left</button><button class="keep" id="k1" hidden>Keep right</button></div></div>
-<dialog id="cpy" aria-labelledby="ch"><button id="cpyok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="hero"><div id="shot"></div><div id="cap"><h2 id="ch">Your colours</h2><p class="note" id="cp"></p></div></div><ul id="mk"></ul><button class="go" id="link">Share</button><textarea id="ctext" readonly aria-label="Link to your colours" hidden></textarea><a id="by" target="_top" href="https://projectsbyandrew.github.io/">Made by Andrew</a></dialog>
+<dialog id="cpy" aria-labelledby="ch"><button id="cpyok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="hero"><div id="shot"></div><div id="cap"><h2 id="ch">Your colours</h2><p class="note" id="cp"></p></div></div><div id="cbody"><ul id="mk"></ul><button class="go" id="link">Share</button><textarea id="ctext" readonly aria-label="Link to your colours" hidden></textarea><a id="by" target="_top" href="https://projectsbyandrew.github.io/">Made by Andrew</a></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 if(location.hash==='#preview')document.documentElement.classList.add('pv');else if(window.top!==window.self)document.documentElement.classList.add('emb');
@@ -517,7 +519,7 @@ const share=async()=>{const name=nm(S),cols=[...S.cols],by=new Map;ORD.forEach(p
 $('cp').textContent=name;$('mk').innerHTML=[...by].map(([n,ps])=>{const t=ps.join(', ');return`<li><button data-hex="1" aria-expanded="false"><i style="background:${rgb(n)}"></i><span><b>${n}</b><small>${t[0].toUpperCase()+t.slice(1)}</small></span><em>${hex(n)}</em></button></li>`}).join('');
 $('cpy').classList.toggle('long',by.size>5);$('link').textContent=phone?'Share':'Copy link';$('ctext').hidden=true;$('ctext').value=pickText()+'\n'+pickUrl();$('shot').innerHTML='';sendF=null;const pic=c=>{const im=new Image;im.alt=`The laundry in ${name}`;im.src=c.toDataURL('image/jpeg',.9);try{c.toBlob(b=>{if(b&&cols.join()==S.cols.join())sendF=new File([b],'laundry.jpg',{type:'image/jpeg'})},'image/jpeg',.9)}catch(q){}return im};
 let im=null,st=null;if(api&&api.ready()){if(!still.matches&&HTMLElement.prototype.showPopover)try{st=api.still()}catch(q){}im=pic(api.snap(1200,844))}
-$('cpy').showModal();if(im)$('shot').replaceChildren(im);if(im&&st)flyIn(st,im);else growBox($('cpy'));boxed(true);$('cpy').scrollTop=0;requestAnimationFrame(()=>$('cpy').scrollTop=0);if(im)return;
+$('cpy').showModal();if(im)$('shot').replaceChildren(im);if(im&&st)flyIn(st,im);else growBox($('cpy'));boxed(true);$('cpy').scrollTop=$('cbody').scrollTop=0;requestAnimationFrame(()=>$('cpy').scrollTop=$('cbody').scrollTop=0);if(im)return;
 for(let i=0;i<25&&!api.ready();i++)await new Promise(r=>setTimeout(r,200));await new Promise(r=>setTimeout(r,still.matches?60:430));if(!$('cpy').open||cols.join()!=S.cols.join())return;
 const y=$('cpy').scrollTop;$('shot').replaceChildren(pic(api.snap(1200,844)));$('cpy').scrollTop=y};
 // the room on screen shrinks into the card's picture, so it's clear this view is what gets sent
@@ -529,7 +531,7 @@ d.animate([{opacity:0,transform:'translateY(22px) scale(.97)'},{opacity:1,transf
 setTimeout(()=>{im.style.visibility='';f.animate([{opacity:1},{opacity:0}],{duration:120}).onfinish=()=>{try{f.hidePopover()}catch(q){}f.remove()}},T)};
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';let sendF=null;
 const sent=()=>{$('link').innerHTML=TICK+'Sent';setTimeout(shut,still.matches?700:950)};
-const copyLink=()=>{const ok=()=>{$('link').innerHTML=TICK+'Link copied';setTimeout(()=>{if($('link').textContent=='Link copied')$('link').textContent='Copy link'},2500)},no=()=>{$('link').textContent='Copy link';$('ctext').hidden=false;$('ctext').select();$('cpy').scrollTop=9999};try{navigator.clipboard.writeText($('ctext').value).then(ok,no)}catch(q){no()}};
+const copyLink=()=>{const ok=()=>{$('link').innerHTML=TICK+'Link copied';setTimeout(()=>{if($('link').textContent=='Link copied')$('link').textContent='Copy link'},2500)},no=()=>{$('link').textContent='Copy link';$('ctext').hidden=false;$('ctext').select();$('cpy').scrollTop=$('cbody').scrollTop=9999};try{navigator.clipboard.writeText($('ctext').value).then(ok,no)}catch(q){no()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
 if(t.hex){b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!='true');return}
 if(t.tab){if(+t.tab!=tab){jump=1;setTimeout(()=>jump=0,120)}tab=+t.tab;ui();centre(document.querySelector(tab?'#paints [aria-pressed=true]':'#schemes [aria-pressed=true]'));return}
