@@ -126,6 +126,7 @@ html.pb #tr{top:auto;bottom:calc(var(--b,calc(var(--rest,0px) + 12px)) + 62px)}
  #look{bottom:calc(var(--rest,0px) + 10px)}
  #first{height:calc(100% - var(--rest,0px))}
  #bar{bottom:var(--rest,0px)}
+ body.full #bar,body.drag #bar{bottom:var(--cv,0px)}
  .seg,#row1>button:not(#copy),#foot .keep,.p,#sheetok,#foot button:not(#copy){background:var(--fill)}
  .seg::before{background:light-dark(#ffffff,#636366);box-shadow:0 2px 8px #00000024}
  #sheet{background:var(--glass);box-shadow:inset 0 0 0 .5px var(--rim),0 10px 40px #0000002e;border-radius:28px}
@@ -395,7 +396,7 @@ const W=.0145,Zt=.86;const f=t=>{if(still.matches){off(z);end();return}let d=Mat
 const swap=on=>{if(wide.matches){setFull(on);ui()}else{grab();settle(on)}};
 $('look').addEventListener('click',v=>{if(v.target.closest('button')||!full()||dr)return;swap(false)});
 for(const i of['card','lift','look','tr','undo'])$(i).addEventListener('pointerdown',v=>{if(wide.matches||gr||v.button>0||v.target.closest('dialog')||v.target.closest('[data-paints].grid')||v.target.closest('#schemes.fits')||v.target.closest('#mode'))return;gr={id:v.pointerId,x:v.clientX,y:v.clientY,on:false,ly:v.clientY,lt:v.timeStamp,v:0}});
-addEventListener('pointermove',v=>{if(!gr||v.pointerId!=gr.id)return;const dy=v.clientY-gr.y;if(!gr.on&&!dr&&!full()&&Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(v.clientX-gr.x)){if(dy<0&&tab==1&&!all&&!cmp&&pan()){gridGo(1,v);return}if(dy>0&&all&&tab==1&&pan()){gridGo(0,v);return}}if(!gr.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(v.clientX-gr.x)||!dr&&full()==dy>0)return;grab();gr.on=true;gr.b=dr.y;gr.y=v.clientY}
+addEventListener('pointermove',v=>{if(!gr||v.pointerId!=gr.id)return;const dy=v.clientY-gr.y;if(!gr.on&&!dr&&!full()&&Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(v.clientX-gr.x)){if(dy<0&&tab==1&&!all&&!(cmp&&cmp.bye)&&pan()){gridGo(1,v);return}if(dy>0&&all&&tab==1&&pan()){gridGo(0,v);return}}if(!gr.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(v.clientX-gr.x)||!dr&&full()==dy>0)return;grab();gr.on=true;gr.b=dr.y;gr.y=v.clientY}
 off(gr.b+v.clientY-gr.y);const dt=v.timeStamp-gr.lt;if(dt>0)gr.v=.6*(v.clientY-gr.ly)/dt+.4*gr.v;gr.ly=v.clientY;gr.lt=v.timeStamp});
 // the bar with the view's name can be swiped sideways
 let sg=null;let relT=0;const segOff=()=>{const b=document.body;b.classList.remove('slide');b.classList.add('rel');clearTimeout(relT);relT=setTimeout(()=>b.classList.remove('rel'),650);for(const q of['--s','--la','--lb'])b.style.removeProperty(q)};
